@@ -52,10 +52,59 @@ Small Tamagotchi-style pet with an NTP-synced clock for the AliExpress
 
 ### PlatformIO
 
+Requires [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/)
+(`pio`) or the VS Code extension. The libraries (U8g2, WiFiManager) are pulled
+automatically from `lib_deps` in [platformio.ini](platformio.ini) on the first
+build — nothing to install by hand.
+
+**Build only** (no board attached):
+
+```powershell
+pio run -e esp32c3
+```
+
+The images land in the `build_dir` configured in `platformio.ini`:
+
+| File | Purpose | Flash offset |
+|---|---|---|
+| `firmware.bin` | application image | `0x10000` |
+| `bootloader.bin` | bootloader | `0x00000` |
+| `partitions.bin` | partition table | `0x08000` |
+
+A prebuilt copy of the current release is also checked in under
+[`final/firmware/`](final/firmware).
+
+**Flash over USB** (PlatformIO auto-detects the port):
+
 ```powershell
 pio run -e esp32c3 -t upload
-pio device monitor
 ```
+
+Name the port explicitly if detection fails — it's usually `COMx` on Windows:
+
+```powershell
+pio run -e esp32c3 -t upload --upload-port COM14
+pio device monitor --port COM14 --baud 115200
+```
+
+**Clean rebuild** after changing `platformio.ini` or the board package:
+
+```powershell
+pio run -e esp32c3 -t clean
+pio run -e esp32c3
+```
+
+> **Building on another machine:** `platformio.ini` pins `build_dir` and
+> `libdeps_dir` to a local temp path (a workaround for a Windows GNU `ld` bug
+> with non-ASCII project paths). Override them without editing the file:
+>
+> ```powershell
+> $env:PLATFORMIO_BUILD_DIR = "$env:TEMP\pio-build-tamagotchi"
+> $env:PLATFORMIO_LIBDEPS_DIR = "$env:TEMP\pio-libdeps-tamagotchi"
+> ```
+>
+> On macOS/Linux use `export PLATFORMIO_BUILD_DIR=...` (or set `build_dir` in
+> `platformio.ini`) and substitute `/tmp` for `$env:TEMP`.
 
 ### OTA updates
 
