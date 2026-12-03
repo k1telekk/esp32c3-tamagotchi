@@ -1,9 +1,11 @@
-# Final version — saved 2026-12-03 21:39 local time
+# Final build — saved 2026-12-03 22:20 local time
 
-Snapshot of the current source and a matching build. **This build has not been
-flashed yet** — the board was not connected when it was made; the previously
-flashed firmware still had the short-lived mood bar. Flash it with the command
-in "Restoring" when the board is available.
+One-shot firmware image with a matching source snapshot. **This build has not
+been flashed yet** (the board was not connected when it was built); flash it
+once with the command under "Restoring" and you're done.
+
+There is no OTA — this is a fixed image. To change anything, rebuild and
+reflash over USB.
 
 The source files here match the binaries in `firmware/` exactly (SHA-256
 verified; built for `env:esp32c3`).
@@ -11,7 +13,7 @@ verified; built for `env:esp32c3`).
 ## Contents
 
 - `esp32c3-tamagotchi.ino` — sketch source (copy back into `src/` to rebuild)
-- `platformio.ini` — build config, ASCII build-dir workaround, and OTA target
+- `platformio.ini` — portable PlatformIO config (no machine-specific paths)
 - `FACES.md`, `README.md` — documentation as of this version
 - `firmware/firmware.bin` — application image (flash at `0x10000`)
 - `firmware/bootloader.bin`, `firmware/partitions.bin` — matching support images
@@ -42,7 +44,8 @@ that pool: all 6 faces appear before it reshuffles, with no immediate repeat
   Bottom-left: small NTP clock. Center: 16 px face.
 - Timezone applied with `configTzTime()`; default `Europe/Warsaw`
   (`CET-1CEST,M3.5.0,M10.5.0/3`). Portal field can override it.
-- Build size: **89.4% flash** (1,172,195 / 1,310,720 bytes), **13.3% RAM**.
+- Build size: **85.2% flash** (1,117,075 / 1,310,720 bytes), **12.1% RAM**
+  (39,552 / 327,680 bytes).
 
 ### Button
 
@@ -71,30 +74,32 @@ during a burst are not lost. All clicks in a burst must be within 700 ms.
 - Cached the current period index and Wi-Fi status instead of recomputing them
   several times per loop.
 
-## OTA updates
+## Building
 
-ArduinoOTA advertises the board as `petc3`, password `petc3`:
-
-```
-pio run -e esp32c3-ota -t upload
+```powershell
+pio run -e esp32c3
 ```
 
-Replace `upload_port` in `platformio.ini` with the board's IP if `petc3.local`
-doesn't resolve. After an OTA update the board boots from the OTA slot; a later
-USB flash writes the other slot, so erase the OTA data partition (or re-flash
-via OTA) if you want the USB build to take over again.
+Artifacts go to `${sysenv.TEMP}/pio-build-tamagotchi/esp32c3` (set by
+`platformio.ini`). Libraries are fetched automatically from `lib_deps`.
 
 ## Restoring
 
-Rebuild from source:
+Flash over USB (auto-detected port):
+
+```powershell
+pio run -e esp32c3 -t upload
+```
+
+or name the port (Windows `COMx`):
+
+```powershell
+pio run -e esp32c3 -t upload --upload-port COM5
+```
+
+To flash only the saved app image (bootloader/partitions normally already on
+the board):
 
 ```
-pio run -e esp32c3 -t upload --upload-port COM14
-```
-
-or flash the saved app image directly (bootloader/partitions are normally
-already on the board):
-
-```
-esptool.py --chip esp32c3 -p COM14 write_flash 0x10000 firmware/firmware.bin
+esptool.py --chip esp32c3 -p COM5 write_flash 0x10000 firmware/firmware.bin
 ```

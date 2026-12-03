@@ -80,11 +80,12 @@ A prebuilt copy of the current release is also checked in under
 pio run -e esp32c3 -t upload
 ```
 
-Name the port explicitly if detection fails — it's usually `COMx` on Windows:
+Name the port explicitly if detection fails — on Windows it looks like `COM5`
+(check Device Manager):
 
 ```powershell
-pio run -e esp32c3 -t upload --upload-port COM14
-pio device monitor --port COM14 --baud 115200
+pio run -e esp32c3 -t upload --upload-port COM5
+pio device monitor --port COM5 --baud 115200
 ```
 
 **Clean rebuild** after changing `platformio.ini` or the board package:
@@ -94,31 +95,13 @@ pio run -e esp32c3 -t clean
 pio run -e esp32c3
 ```
 
-> **Building on another machine:** `platformio.ini` pins `build_dir` and
-> `libdeps_dir` to a local temp path (a workaround for a Windows GNU `ld` bug
-> with non-ASCII project paths). Override them without editing the file:
->
-> ```powershell
-> $env:PLATFORMIO_BUILD_DIR = "$env:TEMP\pio-build-tamagotchi"
-> $env:PLATFORMIO_LIBDEPS_DIR = "$env:TEMP\pio-libdeps-tamagotchi"
-> ```
->
-> On macOS/Linux use `export PLATFORMIO_BUILD_DIR=...` (or set `build_dir` in
-> `platformio.ini`) and substitute `/tmp` for `$env:TEMP`.
-
-### OTA updates
-
-Once the board is on Wi‑Fi it advertises itself as **`petc3`** (ArduinoOTA,
-password `petc3`). In PlatformIO:
-
-```powershell
-pio run -e esp32c3-ota -t upload
-```
-
-If `petc3.local` doesn't resolve, put the board's IP address in `upload_port`
-in `platformio.ini`. Note that after an OTA update the board boots from the OTA
-slot — a later USB flash writes the other slot, so erase the OTA data partition
-(or re-flash once more via OTA) if you want the USB build to take over again.
+> **Build directory:** `platformio.ini` keeps artifacts in the system temp
+> folder (`${sysenv.TEMP}/pio-build-tamagotchi`) instead of `.pio/` — a
+> workaround for a Windows GNU `ld` bug when the project path contains
+> non-ASCII characters. Override it any time with the `PLATFORMIO_BUILD_DIR`
+> environment variable. On macOS/Linux (where `TEMP` may be unset), set
+> `build_dir = /tmp/pio-build-tamagotchi` in `platformio.ini` or export
+> `PLATFORMIO_BUILD_DIR=/tmp/pio-build-tamagotchi`.
 
 ## First boot
 
@@ -136,4 +119,5 @@ Hold the button for **3 seconds while powering on** to reopen the portal.
   `configTzTime()` (which sets TZ after starting SNTP).
 - If the display appears upside down, change `U8G2_R0` to `U8G2_R2` near the
   top of the sketch.
-- Current build: 89% flash, 13% RAM — OTA support adds roughly 13 KB.
+- Current build: 85% flash (1,117,075 bytes), 12% RAM (39,552 bytes).
+- No OTA — this is a one-shot firmware. To update, reflash over USB.

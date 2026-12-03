@@ -18,7 +18,6 @@
 #include <WiFiManager.h>
 #include <time.h>
 #include <esp_system.h>   // esp_random()
-#include <ArduinoOTA.h>
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -33,8 +32,6 @@
 #define LED_OFF         HIGH
 
 #define AP_NAME         "PetC3"
-#define OTA_HOSTNAME    "petc3"
-#define OTA_PASSWORD    "petc3"
 #define TZ_DEFAULT      "CET-1CEST,M3.5.0,M10.5.0/3"  // Europe/Warsaw, auto DST
 
 #define OLED_WIDTH      72
@@ -302,18 +299,10 @@ void setup() {
   // configTzTime() starts SNTP and applies the POSIX TZ in the right order.
   // Plain configTime(0, 0, ...) would overwrite TZ with "UTC0DST" afterwards.
   configTzTime(tz_posix, "pool.ntp.org", "time.google.com");
-
-  // OTA updates: pick the "petc3" network port in Arduino IDE, or set up an
-  // espota upload target in PlatformIO with password OTA_PASSWORD.
-  ArduinoOTA.setHostname(OTA_HOSTNAME);
-  ArduinoOTA.setPassword(OTA_PASSWORD);
-  ArduinoOTA.begin();
 }
 
 void loop() {
   uint32_t ms = millis();
-
-  ArduinoOTA.handle();
 
   // Refresh the local time once per second while connected; after 2 minutes
   // offline the top-left corner says OFFLINE instead of the period name.
