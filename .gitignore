@@ -1,0 +1,7 @@
+# PlatformIO build artifacts / dependencies
+.pio/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
