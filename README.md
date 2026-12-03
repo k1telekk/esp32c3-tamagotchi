@@ -1,4 +1,4 @@
-# ESP32-C3 Tamagotchi + clock
+# ESP32-C3 Tamagotchi
 
 Small Tamagotchi-style pet with an NTP-synced clock for the AliExpress
 **ESP32-C3 supermini with 0.42" OLED** board.
@@ -120,4 +120,3 @@ Hold the button for **3 seconds while powering on** to reopen the portal.
 - If the display appears upside down, change `U8G2_R0` to `U8G2_R2` near the
   top of the sketch.
 - Current build: 85% flash (1,117,075 bytes), 12% RAM (39,552 bytes).
-- No OTA — this is a one-shot firmware. To update, reflash over USB.
